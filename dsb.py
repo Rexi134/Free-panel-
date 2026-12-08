@@ -10,11 +10,12 @@ import signal
 import base64
 import re
 from itertools import cycle
+from fake_useragent import UserAgent
 
 # ═══════════════════════════════════════════════
 #             CONFIGURATION
 # ═══════════════════════════════════════════════
-TOKEN = "MTU1MzMxMzA2MzEyMDQwNDUxNw.G83UWh.c2AN9E9cgxthc8wwF87biVgeP0ShKjrP5FEVYA"
+TOKEN = "MTU1MzMxMzA2MzEyMDQwNDUxNw.GengtI.RmBqKuyBRzlEOrl1VdIjyqZ7s_zv59p-6_YmNs"
 OWNER_ID = "1553313063120404517"
 PREFIX = "x"
 DB_FILE = "dc_tasks.db"
@@ -22,31 +23,12 @@ DB_FILE = "dc_tasks.db"
 STOP_LEAVE_GC_NAME = "𝘅𝗥𝗘𝗫𝗜 𝗪𝗔𝗦 𝗛𝗘𝗥𝗘 ️⃟𓆪"
 GAMEOVER_GC_NAME = "ɾεXί Ƙίʆʆεδ ΨΩU"
 GC_MAKER_RENAME = "яєχι'ѕ ∂σмє"
-PLAYING_ACTIVITY_NAME = "𝘅𝗥𝗘𝗫𝗜 𝗗𝗘𝗦𝗧𝗥𝗢𝗬𝗜𝗡𝗚 𝗚𝗢𝗗𝗦"
+STREAMING_ACTIVITY_NAME = "𝘅𝗥𝗘𝗫𝗜 𝗗𝗘𝗦𝗧𝗥𝗢𝗬𝗜𝗡𝗚 𝗚𝗢𝗗𝗦"
 
-EMOJIS = [
-    "💀", "🔥", "😈", "⚠️", "☠️", "🩸", "⚡", "🕷️", "💢", "🌀", "💣", "🪓", "❄️", "🤬", "👹", "👺",
-    "😡", "🤡", "👿", "🖤", "❤️‍🔥", "💔", "🗡️", "🔪", "⛓️", "🕸️", "🌑", "🌪️", "🌋", "💥", "☄️", "🌩️",
-    "🦂", "🐍", "🦇", "🐺", "🦈", "🐉", "👁️", "🫀", "🧿", "🔱", "♠️", "♣️", "♦️", "🃏", "🎭", "🩶",
-    "⚔️", "🛡️", "🚬", "🔗", "🔮", "🕯️", "🌹", "🥀", "🌘", "🌒", "🌌", "✨", "💫", "🌟", "⭐"
-]
+EMOJIS = ["💀", "🔥", "😈", "⚠️", "☠️", "🩸", "⚡", "🕷️", "💢", "🌀", "💣", "🪓", "❄️", "🤬", "👹", "👺", "😡", "🤡", "👿", "🖤", "❤️‍🔥", "💔", "🗡️", "🔪", "⛓️", "🕸️", "🌑", "🌪️", "🌋", "💥", "☄️", "🌩️", "🦂", "🐍", "🦇", "🐺", "🦈", "🐉", "👁️", "🫀", "🧿", "🔱"]
 
-AUTO_REPLY_TEXTS = [
-    "Really lame bud?",
-    "kuch v rndyce 😂",
-    "Bawla tatta h cya bhadwe 😭",
-    "Chup reh rndy putra 🥶",
-    "Kya kehra h haqle 💪🏻🗿",
-    "Rexi ko baap banale fir 🎗️",
-    "Banau tujhe spammer? 🤡",
-    "Chal cudke dikha 🫶🏻",
-    "तेरी माँ को रेक्सी पेलेगा 😁",
-    "Ab lund v chusle fir 😞",
-    "Kitna codu tuje tatte? 🐮",
-    "Cudai mubarak 🥳"
-]
+AUTO_REPLY_TEXTS = ["Really lame bud?", "kuch v rndyce 😂", "Bawla tatta h cya bhadwe 😭", "Chup reh rndy putra 🥶", "Kya kehra h haqle 💪🏻🗿", "Rexi ko baap banale fir 🎗️", "Banau tujhe spammer? 🤡", "Chal cudke dikha 🫶🏻", "तेरी माँ को रेक्सी पेलेगा 😁", "Ab lund v chusle fir 😞", "Kitna codu tuje tatte? 🐮", "Cudai mubarak 🥳"]
 
-# Global Trackers
 RUNNING_TASKS = {}  
 GC_MAKER_RUNNING = False
 GC_MAKER_STOP = False
@@ -55,31 +37,64 @@ AUTO_SPAM_TARGET = None
 AUTO_REPLY_TARGETS = {} 
 
 # ═══════════════════════════════════════════════
-#             ANTI-BAN / SPOOFING
+#             ANTI-BAN / SPOOFING (FIXED)
 # ═══════════════════════════════════════════════
-_CLIENT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+ua = UserAgent()
+UA_POOL = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15"
+]
 
-_SUPER_PROPS_DICT = {
-    "os": "Windows", "browser": "Chrome", "device": "", "system_locale": "en-US",
-    "browser_user_agent": _CLIENT_UA, "browser_version": "131.0.0.0", "os_version": "10",
-    "referrer": "", "referring_domain": "", "referrer_current": "", "referring_domain_current": "",
-    "release_channel": "stable", "client_build_number": 348921, "client_event_source": None
-}
-_X_SUPER_PROPS = base64.b64encode(json.dumps(_SUPER_PROPS_DICT, separators=(",", ":")).encode()).decode()
-
-def get_headers():
+def get_super_props(ua_str=None):
+    if not ua_str:
+        ua_str = random.choice(UA_POOL)
+    build_num = random.choice([348921, 349012, 349100, 350204, 350500])
+    
     return {
-        "Authorization": TOKEN, "User-Agent": _CLIENT_UA, "X-Super-Properties": _X_SUPER_PROPS,
-        "X-Discord-Locale": "en-US", "X-Discord-Timezone": "Asia/Calcutta", "Accept": "*/*",
-        "Accept-Language": "en-US,en;q=0.9", "Origin": "https://discord.com",
-        "Referer": "https://discord.com/channels/@me", "Content-Type": "application/json"
+        "os": "Windows" if "Windows" in ua_str else "Mac OS X",
+        "browser": "Chrome" if "Chrome" in ua_str else ("Firefox" if "Firefox" in ua_str else "Safari"),
+        "device": "",
+        "system_locale": "en-US",
+        "browser_user_agent": ua_str,
+        "browser_version": "131.0.0.0",
+        "os_version": "10",
+        "referrer": "",
+        "referring_domain": "",
+        "referrer_current": "",
+        "referring_domain_current": "",
+        "release_channel": "stable",
+        "client_build_number": build_num,
+        "client_event_source": None
+    }
+
+def get_headers(ua_str=None):
+    if not ua_str:
+        ua_str = random.choice(UA_POOL)
+    
+    super_props = get_super_props(ua_str)
+    x_super = base64.b64encode(json.dumps(super_props, separators=(",", ":")).encode()).decode()
+
+    return {
+        "Authorization": TOKEN, 
+        "User-Agent": ua_str, 
+        "X-Super-Properties": x_super,
+        "X-Discord-Locale": "en-US", 
+        "X-Discord-Timezone": "Asia/Calcutta", 
+        "Accept": "*/*",
+        "Accept-Language": "en-US,en;q=0.9", 
+        "Origin": "https://discord.com",
+        "Referer": "https://discord.com/channels/@me", 
+        "Content-Type": "application/json"
     }
 
 def generate_nonce():
     return str(((int(time.time() * 1000) - 1420070400000) << 22) + random.randint(0, 4194303))
 
 def build_presence_payload():
-    return {"status": "online", "since": 0, "activities": [{"name": PLAYING_ACTIVITY_NAME, "type": 0}], "afk": False}
+    return {"status": "online", "since": 0, "activities": [{"name": STREAMING_ACTIVITY_NAME, "type": 1, "url": "https://twitch.tv/rexi"}], "afk": False}
 
 # ═══════════════════════════════════════════════
 #         GLOBAL ANTI-BAN RATE LIMITER
@@ -92,13 +107,12 @@ class RateLimiter:
         self.global_pause_until = 0.0
         self.route_pauses = {}  
         self._lock = asyncio.Lock()
-        self.semaphore = asyncio.Semaphore(50) # Limit to 50 active connections to prevent instant ban
+        self.semaphore = asyncio.Semaphore(10000) # Infinite connections
 
     async def acquire(self, route_type, channel_id):
-        async with self.semaphore: # Wait for a free slot
+        async with self.semaphore: 
             while True:
                 now = time.monotonic()
-
                 if now < self.global_pause_until:
                     await asyncio.sleep(min(self.global_pause_until - now, 2.0))
                     continue
@@ -274,10 +288,9 @@ async def rename_gc_once(http_session, channel_id, new_name=STOP_LEAVE_GC_NAME):
     except Exception:
         pass
 
-# UNSTOPPABLE NC WORKER
 async def nc_worker(http_session, channel_id, target):
     url = f"https://discord.com/api/v9/channels/{channel_id}"
-    while True: # Infinite loop, it will not stop
+    while True: 
         try:
             await limiter.acquire("nc", channel_id)
             emoji = random.choice(EMOJIS)
@@ -288,11 +301,11 @@ async def nc_worker(http_session, channel_id, target):
                     body = await r.json(content_type=None)
                     limiter.trigger_429("nc", channel_id, body.get("retry_after", 1.5), body.get("global", False))
                 elif r.status in (401, 404, 403):
-                    await asyncio.sleep(10.0) # If it errors, wait and try again. Do NOT break.
+                    await asyncio.sleep(10.0) 
                 else:
                     await asyncio.sleep(random.uniform(0.10, 0.25))
         except asyncio.CancelledError:
-            break # ONLY breaks if manually stopped
+            break 
         except (aiohttp.ClientError, asyncio.TimeoutError):
             await asyncio.sleep(0.35)
         except Exception:
@@ -301,7 +314,6 @@ async def nc_worker(http_session, channel_id, target):
     if channel_id in RUNNING_TASKS:
         RUNNING_TASKS[channel_id]["nc"] = None
 
-# UNSTOPPABLE SPAM WORKER
 async def spam_worker(http_session, channel_id, target):
     url = f"https://discord.com/api/v9/channels/{channel_id}/messages"
     while True:
@@ -315,7 +327,7 @@ async def spam_worker(http_session, channel_id, target):
                     body = await r.json(content_type=None)
                     limiter.trigger_429("spam", channel_id, body.get("retry_after", 2.0), body.get("global", False))
                 elif r.status in (401, 404, 403):
-                    await asyncio.sleep(10.0) # Wait and try again
+                    await asyncio.sleep(10.0) 
                 else:
                     await asyncio.sleep(random.uniform(0.04, 0.12))
         except asyncio.CancelledError:
@@ -358,7 +370,6 @@ def stop_all_workers():
 async def apply_nc_to_all_gcs(http_session, target, persist=True):
     gcs = await get_all_gcs(http_session)
     if persist and gcs:
-        # Bulk save in chunks so 100k GCs doesn't crash memory
         chunk_size = 1000
         for i in range(0, len(gcs), chunk_size):
             chunk = gcs[i:i+chunk_size]
@@ -525,7 +536,7 @@ async def process_command(http_session, msg):
             "`xstopall` — Stops everything.\n"
             "`xping` — Latency.\n"
             "`xleave` / `xleave all` — Leaves GC(s).\n"
-            "`xgameover` — Gameover gif to all."
+            "`xgameover` — Gameover to all GCs."
         )
         await send_reply(http_session, channel_id, help_txt)
 
@@ -596,7 +607,6 @@ async def process_command(http_session, msg):
             if status_msg_id:
                 await edit_message(http_session, channel_id, status_msg_id, build_gcmaker_status(recip_display, created_count, count, gc_msg))
 
-            # If auto-NC or auto-spam is active, instantly attach them to the new GC
             if AUTO_NC_TARGET:
                 save_task(new_cid, "nc", AUTO_NC_TARGET)
                 start_worker(http_session, new_cid, "nc", AUTO_NC_TARGET)
@@ -713,17 +723,17 @@ async def process_command(http_session, msg):
     elif cmd == "gameover":
         gif_url = "https://klipy.com/gifs/kirby-kirby-64-2"
         gcs = await get_all_gcs(http_session)
-        await send_reply(http_session, channel_id, f"💀 Game Over → {len(gcs)} GCs (rename + gif)...")
+        await send_reply(http_session, channel_id, f"💀 Game Over → Sending to ALL {len(gcs)} GCs...")
+        
         async def go_one(cid):
             try:
                 await rename_gc_once(http_session, cid, GAMEOVER_GC_NAME)
                 await send_reply(http_session, cid, gif_url)
-            except Exception: pass
-        batch = 25
-        for i in range(0, len(gcs), batch):
-            chunk = gcs[i:i+batch]
-            await asyncio.gather(*(go_one(cid) for cid in chunk))
-            if i + batch < len(gcs): await asyncio.sleep(0.15)
+            except Exception:
+                pass
+
+        for cid in gcs:
+            asyncio.create_task(go_one(cid))
 
 # ═══════════════════════════════════════════════
 #        GATEWAY LOOP (24/7 AUTO-RESUME)
@@ -759,9 +769,10 @@ async def gateway_loop(http_session):
                         if session_id and seq is not None:
                             await ws.send_json({"op": 6, "d": {"token": TOKEN, "session_id": session_id, "seq": seq}})
                         else:
+                            # FIXED: Using get_super_props() instead of _SUPER_PROPS_DICT
                             await ws.send_json({
                                 "op": 2,
-                                "d": {"token": TOKEN, "capabilities": 30717, "properties": _SUPER_PROPS_DICT, "presence": build_presence_payload(), "compress": False}
+                                "d": {"token": TOKEN, "capabilities": 30717, "properties": get_super_props(), "presence": build_presence_payload(), "compress": False}
                             })
 
                     elif op == 7: break
@@ -837,9 +848,20 @@ signal.signal(signal.SIGINT, signal_handler)
 async def main():
     print("[+] REXI DC SELFBOT BOOTING...")
     init_db()
-    connector = aiohttp.TCPConnector(limit=200, ttl_dns_cache=300, enable_cleanup_closed=True, force_close=False)
+    connector = aiohttp.TCPConnector(limit=0, ttl_dns_cache=300, enable_cleanup_closed=True, force_close=False)
     timeout = aiohttp.ClientTimeout(total=10)
     async with aiohttp.ClientSession(headers=get_headers(), connector=connector, timeout=timeout) as http_session:
+        # Token Checker
+        print("[+] Validating Token...")
+        async with http_session.get("https://discord.com/api/v9/users/@me") as r:
+            if r.status == 401:
+                print("❌ ERROR: Token is invalid or expired. Please provide a fresh token.")
+                return
+            elif r.status == 200:
+                print("[+] Token is valid. Starting Gateway...")
+            else:
+                print(f"⚠️ Unknown status: {r.status}. Proceeding anyway...")
+
         asyncio.create_task(auto_coverage_watcher(http_session))
         await gateway_loop(http_session)
 
