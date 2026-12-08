@@ -15,7 +15,7 @@ from fake_useragent import UserAgent
 # ═══════════════════════════════════════════════
 #             CONFIGURATION
 # ═══════════════════════════════════════════════
-TOKEN = "MTU1MzMxMzA2MzEyMDQwNDUxNw.GengtI.RmBqKuyBRzlEOrl1VdIjyqZ7s_zv59p-6_YmNs"
+TOKEN = "MTU1MzMxMzA2MzEyMDQwNDUxNw.G60lBZ.sYrHI6YvjghjKMQ4u8j9QKaDO1YARPgrwB2H4c"
 OWNER_ID = "1553313063120404517"
 PREFIX = "x"
 DB_FILE = "dc_tasks.db"
